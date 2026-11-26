@@ -1,0 +1,10 @@
+.codex-attachments/
+.vercel/
+.vite-cache/
+.rift-render-cache/
+node_modules/
+dist/
+*.local
+.env*
+
+.vercel
