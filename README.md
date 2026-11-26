@@ -1,12 +1,13 @@
 # Rift Run
 
-Rift Run is an original Three.js arcade runner for phones and desktop browsers. Reinforce a squad of robots, cross an industrial bridge, and take down the guardian at the far end.
+Rift Run is an original Three.js squad runner for phones and desktop browsers. Build an army across The Divide, Furnace Pass, and Rift Core. Defeat each guardian to unlock the next mission.
 
 ## Play
 
 - Tap **Deploy squad**, then drag left or right over the playfield. On a keyboard, use **←** and **→** or **A** and **D**.
-- Steer through mint reinforcement gates and amber multiplier gates. Your squad fires automatically. Line up with a target to concentrate fire.
-- Tap pause or press **Esc** to take a break. Sound and personal best are saved in the browser.
+- Steer through reinforcement and multiplier gates. Line up with vaults to shoot them open and recruit the extra robots inside. Red gates cost units.
+- Keep collecting upgrades and clearing waves to build a score chain. Overdrive kicks in automatically when the meter fills, increasing firepower and hitting multiple lanes.
+- Tap pause or press **Esc** to take a break. Campaign progress, mission records, and sound preferences save in the browser.
 
 ## Run locally
 
@@ -19,4 +20,4 @@ npm test
 npm run build
 ```
 
-The track, robots, gates, and combat effects are procedural Three.js assets. The renderer uses instanced geometry and caps the drawing buffer for mobile. The desktop canyon backdrop was generated with ImageGen. The bundled typefaces are Barlow Condensed and Space Mono, with their OFL licenses in `public`.
+The track, robots, gates, and combat effects are procedural Three.js assets. The renderer uses instanced geometry and caps the drawing buffer for mobile. Web Audio synthesizes the soundtrack and combat sounds after the first interaction. The desktop canyon backdrop was generated with ImageGen. The bundled typefaces are Barlow Condensed and Space Mono, with their OFL licenses in `public`.

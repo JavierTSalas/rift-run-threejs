@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createRun } from '../src/game.js';
+import { createRun, MISSIONS } from '../src/game.js';
 
 function advance(run, distance, x, frameTime = 1 / 60) {
   run.steer(x);
@@ -9,11 +9,11 @@ function advance(run, distance, x, frameTime = 1 / 60) {
   }
 }
 
-function takeBoostRoute(run, frameTime = 1 / 60) {
-  for (const [distance, x] of [[13, 2.35], [39, -2.35], [66, 2.35], [95, 0], [118, -2.35], [148, 2.35], [165, 0], [196, 0], [225, 2.35]]) {
-    advance(run, distance, x, frameTime);
-  }
-}
+const routes = [
+  [[240, -2.35], [300, 0]],
+  [[244, 2.35], [300, 0]],
+  [[83, -2.35], [170, 2.35], [249, -2.35], [310, 0]],
+];
 
 test('an aligned gate adds units once and removes both choices after passing', () => {
   const run = createRun();
@@ -71,31 +71,76 @@ test('running into enemies without reinforcements depletes the squad', () => {
   assert.ok(run.frame.effects.some(effect => effect.type === 'damage'));
 });
 
-test('boosts and aligned guardian fire produce a full run at both frame rates', () => {
-  for (const frameTime of [1 / 60, 1 / 30]) {
-    const run = createRun();
-    run.start();
-    takeBoostRoute(run, frameTime);
-    assert.ok(run.frame.squad > 65);
-    advance(run, 300, 0, frameTime);
-    assert.equal(run.frame.mode, 'won');
-    assert.equal(run.frame.progress, 1);
-    assert.equal(run.frame.shooting, false);
-    assert.ok(run.frame.time >= 32 && run.frame.time <= 45);
-    assert.ok(run.frame.score > 5000);
-  }
-});
-
-test('the guardian stops progress and still damages a squad parked on the side', () => {
+test('a reinforcement vault must be shot before it awards troops', () => {
   const run = createRun();
   run.start();
-  takeBoostRoute(run);
-  advance(run, 250, 2.35);
+  advance(run, 14, 2.35);
+  assert.ok(run.frame.events.some(event => event.type === 'vault' && event.z > -20 && event.hp < event.maxHp));
+  assert.equal(run.frame.squad, 12);
+  advance(run, 26, 2.35);
+  assert.equal(run.frame.squad, 48);
+  const breach = run.frame.effects.find(effect => effect.type === 'vault');
+  assert.equal(breach.value, 36);
+  assert.equal(breach.combo, 2);
+  assert.equal(breach.points, 1293);
+
+  run.reset();
+  run.start();
+  advance(run, 26, -2.35);
+  assert.ok(run.frame.squad < 48);
+  assert.ok(run.frame.effects.every(effect => effect.type !== 'vault'));
+});
+
+test('a penalty gate takes troops and resets a live combo chain', () => {
+  const run = createRun();
+  run.start();
+  advance(run, 43, 2.35);
   const { squad } = run.frame;
-  for (let i = 0; i < 180; i++) run.step(1 / 60);
-  assert.equal(run.frame.phase, 'guardian');
-  assert.equal(run.frame.mode, 'running');
-  assert.ok(run.frame.progress < 1);
-  assert.ok(run.frame.squad < squad);
-  assert.ok(run.frame.events.some(event => event.type === 'boss' && event.hp === event.maxHp));
+  assert.ok(run.frame.combo > 1);
+  advance(run, 45, 2.35);
+  assert.equal(run.frame.squad, squad - 14);
+  assert.equal(run.frame.combo, 0);
+  assert.ok(run.frame.peakCombo > 1);
+});
+
+test('dense gate streaks trigger Overdrive automatically and clear the saved charge', () => {
+  const run = createRun();
+  run.start();
+  run.steer(-2.35);
+  for (let i = 0; i < 660 && !run.frame.overdrive; i++) run.step(1 / 60);
+  assert.ok(run.frame.overdrive > 3);
+  assert.equal(run.frame.charge, 0);
+  assert.ok(run.frame.effects.some(effect => effect.type === 'overdrive'));
+});
+
+test('each mission has a distinct viable route and a three-stage guardian', () => {
+  assert.equal(MISSIONS.length, 3);
+  assert.equal(new Set(MISSIONS.map(mission => mission.name)).size, 3);
+  const run = createRun();
+  for (const [index, route] of routes.entries()) {
+    run.reset(index);
+    assert.equal(run.frame.mission, index);
+    run.start();
+    const stages = new Set();
+    const frameTime = index === 1 ? 1 / 30 : 1 / 60;
+    for (const [distance, x] of route) {
+      run.steer(x);
+      for (let time = 0; time < 50 && run.frame.distance < distance && run.frame.mode === 'running'; time += frameTime) {
+        run.step(frameTime);
+        if (run.frame.bossStage) stages.add(run.frame.bossStage);
+      }
+    }
+    assert.equal(run.frame.mode, 'won', MISSIONS[index].name);
+    assert.equal(run.frame.progress, 1);
+    assert.equal(run.frame.shooting, false);
+    assert.deepEqual([...stages], [1, 2, 3]);
+    assert.ok(run.frame.time >= 32 && run.frame.time <= 45, `${MISSIONS[index].name} ran for ${run.frame.time}s`);
+    assert.ok(run.frame.score > 5000);
+    assert.ok(run.frame.kills > 0);
+  }
+  run.reset();
+  assert.equal(run.frame.mission, 2);
+  assert.equal(run.frame.combo, 0);
+  assert.equal(run.frame.charge, 0);
+  assert.equal(run.frame.bossStage, 0);
 });

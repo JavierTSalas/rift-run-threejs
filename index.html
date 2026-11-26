@@ -12,14 +12,14 @@
     <div class="shell">
       <header class="masthead">
         <div class="wordmark"><img src="/rift-mark.svg" alt="" width="28" height="28" /> RIFT<span>RUN</span></div>
-        <div class="masthead-note"><span></span> ARCADE RUNNER</div>
+        <div class="masthead-note"><span></span> ARCADE CAMPAIGN</div>
       </header>
 
       <main class="layout">
         <section class="intro" aria-labelledby="game-title">
           <p class="eyebrow"><span></span> THE DIVIDE</p>
           <h1 id="game-title">RIFT<span>RUN</span></h1>
-          <p class="intro-copy">Build your squad.<br />Breach the blockade.</p>
+          <p class="intro-copy">Build a swarm.<br />Break the blockade.</p>
         </section>
 
         <section class="arena" aria-label="Rift Run playfield" data-mode="ready">
@@ -46,9 +46,27 @@
             </div>
             <div class="route"><span id="phase">BRIDGE APPROACH</span><span id="percent">0%</span></div>
             <div class="route-track" id="route-progress" role="progressbar" aria-label="Run progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+            <div class="combat-status" id="combat-status" hidden>
+              <div class="power-meter" id="power-meter">
+                <span class="power-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 1.5 4 14h7l-.7 8.5L20 10h-7l.7-8.5Z"/></svg> OVERDRIVE</span>
+                <span class="power-rail" role="progressbar" aria-label="Overdrive charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></span>
+              </div>
+              <div class="chain" id="chain" hidden><span>CHAIN</span><strong id="chain-count">×0</strong></div>
+            </div>
+            <div class="guardian-status" id="guardian-status" hidden>
+              <div class="route"><span id="guardian-phase"></span><span id="guardian-health-label"></span></div>
+              <div class="route-track" id="guardian-health" role="progressbar" aria-label="Guardian health" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            </div>
           </div>
 
-          <div id="callout" class="callout" aria-hidden="true"></div>
+          <div class="mission-picker" id="mission-picker">
+            <div class="mission-pick-head"><span>CAMPAIGN</span><strong id="mission-name">The Divide</strong></div>
+            <div class="mission-choices" id="mission-choices" aria-label="Choose a mission"></div>
+          </div>
+
+          <div id="screen-fx" class="screen-fx" aria-hidden="true"></div>
+          <div id="event-banner" class="event-banner" aria-hidden="true"><span id="banner-tag"></span><strong id="banner-title"></strong></div>
+          <div id="callout" class="callout" aria-hidden="true"><strong id="callout-value"></strong><span id="callout-label"></span></div>
 
           <div class="ready-panel" id="ready-panel">
             <div class="mobile-title" aria-hidden="true">RIFT <em>RUN</em></div>
@@ -66,8 +84,16 @@
               <p class="eyebrow"><span></span><span id="overlay-kicker">RIFT RUN</span></p>
               <h2 id="overlay-title">Run paused</h2>
               <p id="overlay-copy"></p>
+              <dl class="result-stats" id="result-stats" hidden>
+                <div><dt>SCORE</dt><dd id="result-score">0</dd></div>
+                <div><dt>SURVIVORS</dt><dd id="result-squad">0</dd></div>
+                <div><dt>BEST CHAIN</dt><dd id="result-chain">0</dd></div>
+              </dl>
               <button class="primary-button" id="overlay-action" type="button">RESUME RUN</button>
-              <button class="text-button" id="overlay-secondary" type="button">Restart run</button>
+              <div class="result-links">
+                <button class="text-button" id="overlay-secondary" type="button">Restart run</button>
+                <button class="text-button" id="mission-menu" type="button">Mission select</button>
+              </div>
             </section>
           </div>
         </section>
